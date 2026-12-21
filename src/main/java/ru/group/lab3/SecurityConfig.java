@@ -2,6 +2,7 @@ package ru.group.lab3;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -15,37 +16,66 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
-    @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers("/", "/login").permitAll()
+//    @Bean
+//    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+//        http
+////                .authorizeHttpRequests(auth -> auth
+////                        .requestMatchers("/h2-console/**").permitAll()
+////                        .requestMatchers("/", "/login").permitAll()
+////
+////                        .requestMatchers(
+////
+////                                "/owners/new", "/owners/delete/**", "/owners/update/**",
+////                                "/cars/new",   "/cars/delete/**",   "/cars/update/**"
+////                        ).hasRole("ADMIN")
+////                        .anyRequest().authenticated()
+////                )
+////                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
+////                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
+////                .formLogin(login -> login
+////                        .loginPage("/login")
+////                        .loginProcessingUrl("/login")   // action формы
+////                        .defaultSuccessUrl("/owners")
+////                        .failureUrl("/login?error")
+////                        .permitAll()
+////                )
+////                .logout(logout -> logout
+////                        .logoutUrl("/logout")
+////                        .logoutSuccessUrl("/login?logout")
+////                        .permitAll()
+////                );
+//            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+//                .authorizeHttpRequests(auth -> auth
+//                        .requestMatchers("/api/**").permitAll()
+//                        .anyRequest().authenticated()
+//                )
+//                .formLogin(Customizer.withDefaults());
+//        return http.build();
+//
 
-                        .requestMatchers(
+@Bean
+SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    http
+            .csrf(csrf -> csrf
+                    .ignoringRequestMatchers(
+                            "/h2-console/**",
+                            "/api/**",
+                            "/v1/**"
+                    )
+            )
+            .headers(headers -> headers
+                    .frameOptions(frame -> frame.sameOrigin())
+            )
+            .authorizeHttpRequests(auth -> auth
+                    .requestMatchers("/h2-console/**").permitAll()
+                    .requestMatchers("/api/**").permitAll()
+                    .requestMatchers("/v1/**").permitAll()
+                    .anyRequest().authenticated()
+            )
+            .formLogin(Customizer.withDefaults());
 
-                                "/owners/new", "/owners/delete/**", "/owners/update/**",
-                                "/cars/new",   "/cars/delete/**",   "/cars/update/**"
-                        ).hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
-                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
-                .formLogin(login -> login
-                        .loginPage("/login")
-                        .loginProcessingUrl("/login")   // action формы
-                        .defaultSuccessUrl("/owners")
-                        .failureUrl("/login?error")
-                        .permitAll()
-                )
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?logout")
-                        .permitAll()
-                );
-
-        return http.build();
-    }
+    return http.build();
+}
 
    // @Bean
    // UserDetailsManager inMemoryUserDetailManager() {
